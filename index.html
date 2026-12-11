@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SpendWise - track your income and expenses">
+  <title>SpendWise - Expense Tracker</title>
+
+  <!-- Tab icon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+
+  <!-- Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+  <!-- Icons: Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="greeting" id="greeting"></h1>
+      <p class="header-subtitle" id="header-subtitle"></p>
+    </div>
+
+    <div class="header-controls">
+      <!-- Currency switcher -->
+      <label class="select-box" title="Currency">
+        <i class="fa-solid fa-coins"></i>
+        <span class="visually-hidden">Currency</span>
+        <select id="currency-select">
+          <option value="INR" selected>INR ₹</option>
+          <option value="USD">USD $</option>
+          <option value="EUR">EUR €</option>
+          <option value="GBP">GBP £</option>
+        </select>
+      </label>
+
+      <!-- Month switcher -->
+      <div class="month-picker">
+        <button class="icon-button" id="prev-month-button" type="button" aria-label="Previous month">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <span class="month-label" id="month-label"></span>
+        <button class="icon-button" id="next-month-button" type="button" aria-label="Next month">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Export -->
+      <button class="export-button" id="export-button" type="button">
+        <i class="fa-solid fa-download"></i>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- Summary cards -->
+    <section class="dashboard-grid" aria-label="Monthly summary">
+
+      <!-- Monthly income -->
+      <article class="card summary-card">
+        <div class="card-header">
+          <h2 class="card-title">Monthly Income</h2>
+          <span class="card-icon income-icon"><i class="fa-solid fa-arrow-trend-up"></i></span>
+        </div>
+        <p class="amount" id="income-amount"></p>
+        <p class="change" id="income-change"></p>
+        <p class="card-footnote" id="income-count"></p>
+      </article>
+
+      <!-- Monthly expenses -->
+      <article class="card summary-card">
+        <div class="card-header">
+          <h2 class="card-title">Monthly Expenses</h2>
+          <span class="card-icon expense-icon"><i class="fa-solid fa-arrow-trend-down"></i></span>
+        </div>
+        <p class="amount" id="expense-amount"></p>
+        <p class="change" id="expense-change"></p>
+        <p class="card-footnote" id="expense-count"></p>
+      </article>
+
+      <!-- Wallet / spending limit -->
+      <article class="card wallet-card">
+        <div class="card-header">
+          <h2 class="card-title">SpendWise Wallet</h2>
+
+          <div class="menu">
+            <button class="card-menu-button" id="wallet-menu-button" type="button" aria-label="Wallet options" aria-haspopup="true" aria-expanded="false">
+              <i class="fa-solid fa-ellipsis"></i>
+            </button>
+            <ul class="dropdown-menu" id="wallet-menu" hidden>
+              <li>
+                <button class="dropdown-item" id="set-limit-button" type="button">
+                  <i class="fa-solid fa-sliders"></i> Set spending limit
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item danger" id="clear-data-button" type="button">
+                  <i class="fa-solid fa-trash-can"></i> Clear sample data
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="wallet-chip" aria-hidden="true"></div>
+
+        <p class="wallet-label">Monthly balance</p>
+        <p class="wallet-balance" id="wallet-balance"></p>
+
+        <div class="limit-row">
+          <span>Spending limit</span>
+          <span id="limit-text"></span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-label="Spending limit used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+        <p class="limit-note" id="limit-note"></p>
+      </article>
+    </section>
+
+    <!-- Charts -->
+    <section class="chart-section" aria-label="Charts">
+
+      <!-- Overview: last 12 months -->
+      <article class="card overview-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Overview</h2>
+            <p class="card-subtitle">Income vs expenses, last 12 months</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot income-dot"></span>Income</span>
+            <span class="legend-item"><span class="legend-dot expense-dot"></span>Expenses</span>
+          </div>
+        </div>
+
+        <div class="chart-area">
+          <div class="chart-bars" id="chart-bars"></div>
+          <div class="chart-labels" id="chart-labels"></div>
+        </div>
+      </article>
+
+      <!-- All expenses: breakdown by category -->
+      <article class="card breakdown-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">All Expenses</h2>
+            <p class="card-subtitle">Spending breakdown by category</p>
+          </div>
+        </div>
+
+        <p class="amount" id="breakdown-total"></p>
+
+        <div class="period-summary">
+          <div class="period-item">
+            <span class="period-label">Today</span>
+            <span class="period-value" id="today-total"></span>
+          </div>
+          <div class="period-item">
+            <span class="period-label">This week</span>
+            <span class="period-value" id="week-total"></span>
+          </div>
+          <div class="period-item">
+            <span class="period-label">Full month</span>
+            <span class="period-value" id="month-total"></span>
+          </div>
+        </div>
+
+        <div class="category-bar" id="category-bar"></div>
+        <ul class="category-list" id="category-list"></ul>
+      </article>
+    </section>
+
+    <!-- Recent transactions -->
+    <section class="card transactions-card" aria-labelledby="transactions-title">
+      <div class="card-header transactions-header">
+        <div>
+          <h2 class="card-title" id="transactions-title">Recent Transactions</h2>
+          <p class="card-subtitle" id="transactions-count"></p>
+        </div>
+
+        <div class="filters">
+          <label class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span class="visually-hidden">Search transactions</span>
+            <input type="search" id="search-input" placeholder="Search...">
+          </label>
+
+          <label class="select-box">
+            <i class="fa-solid fa-filter"></i>
+            <span class="visually-hidden">Filter by type</span>
+            <select id="type-filter">
+              <option value="all">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </label>
+
+          <label class="select-box">
+            <i class="fa-solid fa-tag"></i>
+            <span class="visually-hidden">Filter by category</span>
+            <select id="category-filter">
+              <option value="all">All categories</option>
+              <optgroup label="Income">
+                <option value="salary">Salary</option>
+                <option value="freelance">Freelance</option>
+                <option value="gift">Gift</option>
+                <option value="other-income">Other income</option>
+              </optgroup>
+              <optgroup label="Expense">
+                <option value="food">Food &amp; Health</option>
+                <option value="rent">Rent</option>
+                <option value="travel">Travel</option>
+                <option value="shopping">Shopping</option>
+                <option value="bills">Bills</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="education">Education</option>
+                <option value="other-expense">Other expense</option>
+              </optgroup>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <table class="transactions-table" id="transactions-table">
+        <caption class="visually-hidden">Transactions for the selected month</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <button class="sort-button active" id="sort-date-button" type="button" data-sort="date">
+                Date <i class="fa-solid fa-sort-down"></i>
+              </button>
+            </th>
+            <th scope="col">Description</th>
+            <th scope="col">Category</th>
+            <th scope="col">Payment</th>
+            <th scope="col" class="align-right">
+              <button class="sort-button" id="sort-amount-button" type="button" data-sort="amount">
+                Amount <i class="fa-solid fa-sort"></i>
+              </button>
+            </th>
+            <th scope="col">Type</th>
+            <th scope="col" class="align-right">Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="transactions-body"></tbody>
+      </table>
+
+      <!-- Shown when there are no transactions -->
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-icon"><i class="fa-solid fa-receipt"></i></div>
+        <h3 class="empty-title" id="empty-title">No transactions yet</h3>
+        <p class="empty-text" id="empty-text">Add your first income or expense to see it here.</p>
+        <button class="primary-button" id="empty-add-button" type="button">
+          <i class="fa-solid fa-plus"></i> Add transaction
+        </button>
+        <button class="secondary-button" id="clear-filters-button" type="button" hidden>Clear filters</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>SpendWise · Built with HTML, CSS &amp; JavaScript by Tushar Shinde</p>
+    <p class="footer-credit">Layout inspired by Codynn's expense tracker live stream</p>
+  </footer>
+
+  <!-- Floating buttons -->
+  <div class="floating-buttons">
+    <button class="floating-button income-button" id="add-income-button" type="button" aria-label="Add income" title="Add income">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button class="floating-button expense-button" id="add-expense-button" type="button" aria-label="Add expense" title="Add expense">
+      <i class="fa-solid fa-minus"></i>
+    </button>
+  </div>
+
+  <!-- Add / edit transaction modal -->
+  <dialog class="modal" id="transaction-modal" aria-labelledby="modal-title">
+    <form class="modal-form" id="transaction-form" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Add Expense</h2>
+        <button class="close-button" id="close-modal-button" type="button" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Income / expense switch -->
+        <fieldset class="type-switch">
+          <legend class="visually-hidden">Transaction type</legend>
+          <label class="type-option income-option">
+            <input type="radio" name="type" value="income">
+            <span><i class="fa-solid fa-plus"></i> Income</span>
+          </label>
+          <label class="type-option expense-option">
+            <input type="radio" name="type" value="expense" checked>
+            <span><i class="fa-solid fa-minus"></i> Expense</span>
+          </label>
+        </fieldset>
+
+        <div class="form-group">
+          <label class="form-label" for="amount-input">Amount</label>
+          <div class="input-with-prefix">
+            <span class="input-prefix">₹</span>
+            <input class="form-input" type="number" id="amount-input" name="amount" min="0.01" step="0.01" placeholder="0.00" required>
+          </div>
+          <p class="error-message" id="amount-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="category-input">Category</label>
+          <select class="form-input" id="category-input" name="categoryId" required>
+            <option value="" disabled selected>Select category</option>
+            <option value="food">Food &amp; Health</option>
+            <option value="rent">Rent</option>
+            <option value="travel">Travel</option>
+            <option value="shopping">Shopping</option>
+            <option value="bills">Bills</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="education">Education</option>
+            <option value="other-expense">Other</option>
+          </select>
+          <p class="error-message" id="category-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="description-input">Description</label>
+          <input class="form-input" type="text" id="description-input" name="description" maxlength="60" placeholder="e.g. Lunch with team" required>
+          <p class="error-message" id="description-error"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="date-input">Date</label>
+            <input class="form-input" type="date" id="date-input" name="date" required>
+            <p class="error-message" id="date-error"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="payment-input">Payment mode</label>
+            <select class="form-input" id="payment-input" name="paymentMode" required>
+              <option value="UPI" selected>UPI</option>
+              <option value="CASH">Cash</option>
+              <option value="CARD">Card</option>
+              <option value="NET_BANKING">Net banking</option>
+            </select>
+            <p class="error-message" id="payment-error"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="secondary-button" id="cancel-button" type="button">Cancel</button>
+        <button class="primary-button" id="save-button" type="submit">
+          <i class="fa-solid fa-check"></i> Save
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Spending limit modal -->
+  <dialog class="modal modal-small" id="limit-modal" aria-labelledby="limit-modal-title">
+    <form class="modal-form" id="limit-form" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title" id="limit-modal-title">Set spending limit</h2>
+        <button class="close-button" id="close-limit-button" type="button" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="limit-input">Monthly limit</label>
+          <div class="input-with-prefix">
+            <span class="input-prefix">₹</span>
+            <input class="form-input" type="number" id="limit-input" name="limit" min="1" step="1" placeholder="25000" required>
+          </div>
+          <p class="error-message" id="limit-error"></p>
+          <p class="form-hint">You will see a warning at 80% and an alert at 100%.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="secondary-button" id="cancel-limit-button" type="button">Cancel</button>
+        <button class="primary-button" type="submit"><i class="fa-solid fa-check"></i> Save limit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
